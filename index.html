@@ -66,7 +66,7 @@ table { width:100%; border-collapse:collapse; } td,th { border:3px solid var(--k
 <div class="card"><h2>Where does the average go?</h2><p>The average so far, after each trial.</p><canvas class="graph" id="run"></canvas></div></div>
 <div class="card tw" id="tab" hidden></div>
 </main></div>
-<section class="ideas"><div><h2>What's going on</h2>
+<section class="ideas"><div><h2>What's Going On</h2>
 <p>With a target of 1, let \(N\) be the number of sticks you need. You need <em>more</em> than \(n\) sticks exactly when the first \(n\) still fit under 1, and that chance is
 \[P(N>n)=\frac1{n!}.\]
 So the chance of needing exactly \(n\) sticks is \(\dfrac1{(n-1)!}-\dfrac1{n!}=\dfrac{n-1}{n!}\).</p>
@@ -74,7 +74,7 @@ So the chance of needing exactly \(n\) sticks is \(\dfrac1{(n-1)!}-\dfrac1{n!}=\
 \[1+1+\frac1{2!}+\frac1{3!}+\frac1{4!}+\cdots=e\approx2.718\]</p>
 <p><b>Why \(1/n!\)?</b> Two sticks that fit under 1 are a point in the triangle under \(x+y=1\), which is half of the unit square. Three sticks are a corner cut off a cube, one sixth of it. Each new stick divides by the next whole number.</p>
 <p><b>Any target.</b> For a target \(t\), the average is \(\displaystyle\sum_{k=0}^{\lfloor t\rfloor}\frac{(-1)^k(t-k)^k}{k!}e^{t-k}\). For big targets that's very close to \(2t+\frac23\).</p></div>
-<div><h2>Try this</h2><ol><li>Can you ever pass 1 with a single stick? Why not?</li><li>Run 10, write down the average, and start over. Do it five times. Then do the same with 1,000. What changes?</li><li>Set the target to 2. Is the average twice as big? Should it be?</li><li>The average stick is ½ long, so 2t sticks makes sense for a target of t. Where does the extra ⅔ come from?</li></ol></div></section>
+<div><h2>Try This</h2><ol><li>Can you ever pass 1 with a single stick? Why not?</li><li>Run 10, write down the average, and start over. Do it five times. Then do the same with 1,000. What changes?</li><li>Set the target to 2. Is the average twice as big? Should it be?</li><li>The average stick is ½ long, so 2t sticks makes sense for a target of t. Where does the extra ⅔ come from?</li></ol></div></section>
 <script>
 const $=i=>document.getElementById(i), K='#161412', R='#d9201f', B='#1769b5', Y='#ffce2e', W='#fff', P='#f3f1ee', calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=(x,d=3)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–', whole=x=>x.toLocaleString('en-US'), pct=(x,d=1)=>Number.isFinite(x)?(100*x).toFixed(d)+'%':'–';
@@ -142,5 +142,6 @@ $('reset').onclick=()=>act(()=>clear('Drop a stick to start.'));$('save').onclic
 $('t').onchange=e=>act(()=>{t=Math.min(50,Math.max(.01,parseFloat(e.target.value)||1));clear('New target. Drop a stick to start.')}).then(()=>$('t').value=t);
 addEventListener('resize',stats);document.fonts.ready.then(stats);stats();
 </script>
+<script src="https://pcox44.github.io/math/sims/guide.js" data-sim="uniform-sum"></script>
 </body>
 </html>
