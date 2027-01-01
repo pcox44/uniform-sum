@@ -47,7 +47,7 @@ h2 { font-size:1.5rem; font-weight:850; font-stretch:110%; letter-spacing:-.02em
 @media (max-width:1100px) { .pair { grid-template-columns:minmax(0,1fr); } }
 
 #art { width:100%; height:clamp(460px,66vh,680px); cursor:pointer; touch-action:manipulation; } @media (max-width:820px) { #art { height:430px; } }
-.hero { border:0; background:var(--k); } .why { padding-bottom:16px; } #why { width:100%; height:236px; margin-top:8px; } .why > p { font-size:1.05rem; max-width:78ch; }
+.hero { border:0; background:var(--k); } .whye { padding-bottom:16px; } #why { width:100%; height:236px; margin-top:8px; } .whye > p { font-size:1.05rem; max-width:78ch; }
 .tb summary { cursor:pointer; padding:14px 18px; font-weight:750; } #rain.on { background:var(--r); color:#fff; } .panel .main { font-size:1.15rem; padding:14px; }
 table { width:100%; border-collapse:collapse; } td,th { border:3px solid var(--k); padding:6px 8px; text-align:center; font-variant-numeric:tabular-nums; } th { font-weight:750; background:var(--paper); }
 .tw { padding:14px 18px 20px; overflow-x:auto; } td i { display:inline-block; width:14px; height:14px; border:3px solid var(--k); margin-right:7px; vertical-align:-1px; }
@@ -66,7 +66,7 @@ table { width:100%; border-collapse:collapse; } td,th { border:3px solid var(--k
 <div class="row"><button id="reset">Start over</button><button id="save">Save picture</button></div>
 </aside><main class="stage stack">
 <div class="card hero"><div class="say" id="say" role="status">Drop a stick to start.</div><canvas id="art" role="img" aria-label="Sticks laid end to end, one row for each trial, with the number of sticks at the end of each row"></canvas></div>
-<div class="card why" id="whycard"><h2>Why Is the Average <span id="whyt">e</span>?</h2><p id="whyp"></p><canvas id="why" role="img" aria-label="The fraction of trials that used each stick, laid end to end. Together they are as long as the average."></canvas></div>
+<div class="card whye" id="whycard"><h2>Why Is the Average <span id="whyt">e</span>?</h2><p id="whyp"></p><canvas id="why" role="img" aria-label="The fraction of trials that used each stick, laid end to end. Together they are as long as the average."></canvas></div>
 <div class="pair"><div class="card"><h2>How Many Sticks?</h2><p id="dotnote">White dots show the exact chances.</p><canvas class="graph" id="hist"></canvas></div>
 <div class="card"><h2>Where Does the Average Go?</h2><p>The average so far, after each trial.</p><canvas class="graph" id="run"></canvas></div></div>
 <details class="card tb" id="tabs" hidden><summary>Show the Table</summary><div class="tw" id="tab"></div></details>
