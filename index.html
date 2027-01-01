@@ -46,7 +46,9 @@ h2 { font-size:1.5rem; font-weight:850; font-stretch:110%; letter-spacing:-.02em
 @media (max-width:820px) { .stack { display:contents; } .stack > .card:first-child { order:-2; } .panel { order:-1; } }
 @media (max-width:1100px) { .pair { grid-template-columns:minmax(0,1fr); } }
 
-#art { width:100%; height:480px; } @media (max-width:820px) { #art { height:400px; } }
+#art { width:100%; height:clamp(460px,66vh,680px); cursor:pointer; touch-action:manipulation; } @media (max-width:820px) { #art { height:430px; } }
+.hero { border:0; background:var(--k); } .why { padding-bottom:16px; } #why { width:100%; height:236px; margin-top:8px; } .why > p { font-size:1.05rem; max-width:78ch; }
+.tb summary { cursor:pointer; padding:14px 18px; font-weight:750; } #rain.on { background:var(--r); color:#fff; } .panel .main { font-size:1.15rem; padding:14px; }
 table { width:100%; border-collapse:collapse; } td,th { border:3px solid var(--k); padding:6px 8px; text-align:center; font-variant-numeric:tabular-nums; } th { font-weight:750; background:var(--paper); }
 .tw { padding:14px 18px 20px; overflow-x:auto; } td i { display:inline-block; width:14px; height:14px; border:3px solid var(--k); margin-right:7px; vertical-align:-1px; }
 
@@ -55,16 +57,19 @@ table { width:100%; border-collapse:collapse; } td,th { border:3px solid var(--k
 <body>
 <header><a href="https://pcox44.github.io/math/cool.html">Mr. Cox's Math Stuff</a><h1>Stick Drop</h1><p>Every stick has a random length between 0 and 1. Lay them end to end until you pass the target. How many sticks does it take, on average?</p></header>
 <div class="app"><aside class="panel">
-<button id="one" class="main">Drop 1 stick</button>
-<div class="two"><button data-n="1">Run 1</button><button data-n="10">Run 10</button><button data-n="1000">Run 1,000</button><button data-n="100000">Run 100,000</button></div>
+<button id="one" class="main">Drop a Stick</button>
+<button id="rain">Make It Rain</button>
+<div class="two"><button data-n="1">1 trial</button><button data-n="10">10 trials</button><button data-n="1000">1,000</button><button data-n="100000">100,000</button></div>
 <label>Target<input type="number" id="t" value="1" min="0.01" max="50" step="0.01"></label>
+<p class="note">You can also tap the picture to drop a stick.</p>
 <div class="nums"><div>Trials<b id="n">0</b></div><div>Average sticks<b id="avg">–</b></div><div><span id="exl">Exact average</span><b id="ex">–</b></div><div>How far off<b id="off">–</b></div></div>
 <div class="row"><button id="reset">Start over</button><button id="save">Save picture</button></div>
 </aside><main class="stage stack">
-<div class="card"><div class="say" id="say" role="status">Drop a stick to start.</div><canvas id="art" role="img" aria-label="Sticks laid end to end, one row for each trial"></canvas></div>
-<div class="pair"><div class="card"><h2>How many sticks?</h2><p id="dotnote">White dots show the exact chances.</p><canvas class="graph" id="hist"></canvas></div>
-<div class="card"><h2>Where does the average go?</h2><p>The average so far, after each trial.</p><canvas class="graph" id="run"></canvas></div></div>
-<div class="card tw" id="tab" hidden></div>
+<div class="card hero"><div class="say" id="say" role="status">Drop a stick to start.</div><canvas id="art" role="img" aria-label="Sticks laid end to end, one row for each trial, with the number of sticks at the end of each row"></canvas></div>
+<div class="card why" id="whycard"><h2>Why Is the Average <span id="whyt">e</span>?</h2><p id="whyp"></p><canvas id="why" role="img" aria-label="The fraction of trials that used each stick, laid end to end. Together they are as long as the average."></canvas></div>
+<div class="pair"><div class="card"><h2>How Many Sticks?</h2><p id="dotnote">White dots show the exact chances.</p><canvas class="graph" id="hist"></canvas></div>
+<div class="card"><h2>Where Does the Average Go?</h2><p>The average so far, after each trial.</p><canvas class="graph" id="run"></canvas></div></div>
+<details class="card tb" id="tabs" hidden><summary>Show the Table</summary><div class="tw" id="tab"></div></details>
 </main></div>
 <section class="ideas"><div><h2>What's Going On</h2>
 <p>With a target of 1, let \(N\) be the number of sticks you need. You need <em>more</em> than \(n\) sticks exactly when the first \(n\) still fit under 1, and that chance is
@@ -107,35 +112,56 @@ const save=(c,name)=>{const a=document.createElement('a');a.download=name+'.png'
 function party(el){if(calm)return;const q=el.getBoundingClientRect();for(let i=0;i<26;i++){const d=document.createElement('i'),z=8+Math.random()*18;Object.assign(d.style,{position:'fixed',left:q.left+q.width/2+'px',top:q.top+q.height/2+'px',width:z+'px',height:z*(.5+Math.random())+'px',background:[R,B,Y,W][i%4],border:'3px solid '+K,zIndex:9,pointerEvents:'none'});document.body.append(d);const a=Math.random()*6.28,s=80+Math.random()*190;d.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*s}px,${Math.sin(a)*s}px)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*s*1.1}px,${Math.sin(a)*s+160}px)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>d.remove()}}
 
 const C=[R,B,Y,W,K], ink=i=>[W,W,K,K,W][i%5];
-let t=1, tally={}, n=0, sum=0, tr=new Track(), rows=[], busy=false, open=null, shift=0, fall=null;
+let t=1, tally={}, n=0, sum=0, tr=new Track(), rows=[], busy=false, open=null, shift=0, fall=null, raining=false, flash=0;
 const exactAvg=t=>{if(t>14)return 2*t+2/3;let s=0,f=1;for(let k=0;k<=Math.floor(t);k++){if(k)f*=k;s+=(k%2?-1:1)*(k?Math.pow(t-k,k):1)/f*Math.exp(t-k)}return s};
 const more=(n,t)=>{if(n===0||t>=n)return 1;let s=0,c=1,f=1;for(let k=1;k<=n;k++)f*=k;for(let k=0;k<=Math.floor(t);k++){if(k)c=c*(n-k+1)/k;s+=(k%2?-1:1)*c*Math.pow(t-k,n)}return Math.min(1,Math.max(0,s/f))};
 const NAME={1:'Exact: e',2:'Exact: e² − e',3:'Exact: e³ − 2e² + e/2'}, total=s=>s.reduce((a,b)=>a+b,0);
 function make(){const s=[];let a=0;while(a<=t){const x=Math.random();s.push(x);a+=x}return{s,h:26+Math.floor(Math.random()*4)*13}}
 function log(k){tally[k]=(tally[k]||0)+1;n++;sum+=k;tr.add(n,sum/n)}
-function drawArt(){const [g,w,h]=fit($('art')),u=w/(t+.55),gap=7,H=92,y0=78;g.fillStyle=K;g.fillRect(0,0,w,h);g.fillStyle=P;g.fillRect(0,0,w,y0-gap);
- const row=(s,y,hh,live)=>{let x=0;s.forEach((v,i)=>{const L=v*u,air=live&&fall&&i===s.length-1,yy=air?-hh+(y+hh)*fall.u:y,ww=Math.max(1,L-gap);if(air){g.fillStyle=W;g.fillRect(x,y,w-x,hh);g.fillStyle=K;g.fillRect(x-4,yy-4,ww+8,hh+8)}g.fillStyle=C[i%5];g.fillRect(x,yy,ww,hh);if(i%5===4&&ww>12){g.strokeStyle=W;g.lineWidth=2;g.strokeRect(x+4,yy+4,ww-8,hh-8)}
-   const fs=Math.min(live?28:17,ww/2.9,hh*.6);if(fs>9){g.fillStyle=ink(i);g.font=face(fs,800);g.textAlign='center';g.textBaseline='middle';const T=t*u,e=Math.min(x+ww,w),hit=T>x&&T<e,[p,q]=!hit?[x,e]:T-x>e-T?[x,T-6]:[T+6,e],z=Math.min(fs,(q-p)/2.7);if(z>8){g.font=face(z,800);g.fillText(v.toFixed(2),(p+q)/2,yy+hh/2+1)}}x+=L});if(x<w&&!(live&&fall)){g.fillStyle=W;g.fillRect(x,y,w-x,hh)}};
- let y=y0+H+gap-shift;rows.forEach(r=>{if(y<h)row(r.s,y,r.h);y+=r.h+gap});if(y<h){g.fillStyle=W;g.fillRect(0,y,w,h-y)}
- g.fillStyle=K;g.fillRect(0,y0-gap,w,H+2*gap);if(open)row(open.s,y0,H,true);else{g.fillStyle=W;g.fillRect(0,y0,w,H)}
- const x=t*u;g.fillStyle=K;g.fillRect(x-6,0,12,h);g.fillStyle=W;for(let q=6;q<h;q+=18)g.fillRect(x-1.5,q,3,10);tag(g,'Target '+t,x+2,24,w)}
+/* The painting. Each row is one trial, and the tile at its end counts the sticks. */
+function drawArt(){const [g,w,h]=fit($('art')),small=w<560,cw=small?44:66,u=(w-cw-7)/(t+Math.min(.8,.62+t*.04)),gap=7,H=small?84:112,y0=58,T=t*u,end=w-cw;g.fillStyle=K;g.fillRect(0,0,w,h);
+ const tile=(k,y,hh,big)=>{g.fillStyle=C[(k-1)%5];g.fillRect(end,y,cw,hh);if((k-1)%5===4){g.strokeStyle=W;g.lineWidth=2;g.strokeRect(end+4,y+4,cw-8,hh-8)}g.fillStyle=ink(k-1);g.font=face(Math.min(big?44:28,hh*.74,cw*.62),850);g.textAlign='center';g.textBaseline='middle';g.fillText(k,end+cw/2,y+hh/2+2)};
+ const row=(s,y,hh,live)=>{let x=0;const done=total(s)>t;g.save();g.beginPath();g.rect(0,live?0:y,end-gap,live?y+hh:hh);g.clip();g.fillStyle=W;g.fillRect(0,y,w,hh);
+  s.forEach((v,i)=>{const L=v*u,air=live&&fall&&i===s.length-1,ww=Math.max(2,L-gap),yy=air?-hh+(y+hh)*fall.u:y;if(air){g.fillStyle=W;g.fillRect(x,y,w,hh)}g.save();if(air){g.translate(x+ww/2,yy+hh/2);g.rotate(fall.a);g.translate(-x-ww/2,-yy-hh/2)}
+   g.fillStyle=K;g.fillRect(x-gap,yy-(air?5:0),ww+2*gap,hh+(air?10:0));g.fillStyle=C[i%5];g.fillRect(x,yy,ww,hh);if(i%5===4&&ww>12){g.strokeStyle=W;g.lineWidth=2;g.strokeRect(x+4,yy+4,ww-8,hh-8)}
+   const e=Math.min(x+ww,end-gap),hit=T>x&&T<e,[a,b]=!hit?[x,e]:T-x>e-T?[x,T-7]:[T+7,e],z=Math.min(live?(small?24:34):18,(b-a)/2.7,hh*.6);if(z>8.5){g.fillStyle=ink(i);g.font=face(z,800);g.textAlign='center';g.textBaseline='middle';g.fillText(v.toFixed(2),(a+b)/2,yy+hh/2+1)}g.restore();x+=L});g.restore();
+  if(done&&!(live&&fall))tile(s.length,y,hh,live);else{g.fillStyle=live?'#2b2825':W;g.fillRect(end,y,cw,hh);if(live&&s.length){g.fillStyle=W;g.font=face(small?24:34,850);g.textAlign='center';g.textBaseline='middle';g.fillText(s.length,end+cw/2,y+hh/2+2)}}};
+ let y=y0+H+gap*2-shift;rows.forEach(q=>{if(y<h)row(q.s,y,q.h);y+=q.h+gap});
+ if(y<h){/* an empty canvas until the rows fill it */g.fillStyle='#fff';g.fillRect(0,y,end-gap,h-y);g.fillRect(end,y,cw,h-y);if(!rows.length&&!open){g.fillStyle=K;g.globalAlpha=.55;g.font=face(small?17:22,700);g.textAlign='center';g.textBaseline='middle';g.fillText('Your trials stack up here.',(end-gap)/2,y+(h-y)/2);g.globalAlpha=1}}
+ g.fillStyle=K;g.fillRect(0,y0-gap,w,H+3*gap);if(open)row(open.s,y0,H,true);else{g.fillStyle='#fff';g.fillRect(0,y0,end-gap,H);g.fillStyle='#2b2825';g.fillRect(end,y0,cw,H)}
+ /* ruler */if(!(open&&fall)){g.fillStyle=K;g.fillRect(0,0,w,y0-gap)}const st=t<=1.5?.25:t<=4?.5:t<=12?1:t<=25?5:10;g.fillStyle=W;g.font=face(14,650);g.textBaseline='alphabetic';for(let v=0;v*u<end-20;v+=st){const x=v*u,big=Math.abs(v/(t<=4?1:st)-Math.round(v/(t<=4?1:st)))<1e-9;g.fillRect(x,y0-gap-(big?14:8),3,big?14:8);if(Math.abs(v-t)>st*.4&&(big||!small)){g.textAlign=v?'center':'left';g.fillText(+v.toFixed(2),v?x+1:3,y0-gap-18)}}
+ g.textAlign='center';g.font=face(small?11:13,650);g.fillText('sticks',end+cw/2,y0-gap-8);
+ /* the finish line */g.fillStyle=K;g.fillRect(T-7,y0-gap,14,h);g.fillStyle=flash?Y:W;for(let q=y0;q<h;q+=18)g.fillRect(T-(flash?3:1.5),q,flash?6:3,10);g.font=face(small?15:18,800);const m=g.measureText('Target '+t).width+18,lx=Math.min(Math.max(2,T-m/2),end-gap-m);g.fillStyle=Y;g.fillRect(lx,8,m,30);g.beginPath();g.moveTo(T-8,38);g.lineTo(T+8,38);g.lineTo(T,49);g.fill();g.fillStyle=K;g.textAlign='center';g.textBaseline='middle';g.fillText('Target '+t,lx+m/2,24)}
+/* The fraction of trials that used each stick, laid end to end. It adds up to the average. */
+const FR=['1','1','1/2','1/6','1/24'];
+function drawWhy(){const on=t<=14;$('whycard').hidden=!on;if(!on)return;const e=exactAvg(t),a=n?sum/n:0,[g,w,h]=fit($('why')),l=w<560?62:96,sc=(w-l-(w<560?84:128))/Math.max(e,a),H=70,gap=6;g.fillStyle=W;g.fillRect(0,0,w,h);
+ const line=(y,name,f,tot,lab)=>{g.fillStyle=K;g.font=face(w<560?14:17,800);g.textAlign='left';g.textBaseline='middle';name.forEach((q,i)=>g.fillText(q,w<560?10:18,y+H/2+(i-(name.length-1)/2)*20));if(!f){g.strokeStyle='#cfcac4';g.lineWidth=3;g.setLineDash([8,7]);g.strokeRect(l,y+2,e*sc,H-4);g.setLineDash([]);g.textAlign='center';g.font=face(w<560?14:17,650);g.fillText('Run some trials to fill this in.',l+e*sc/2,y+H/2);return}
+  let x=l;f.forEach((v,k)=>{const L=v*sc;if(L<.6){x+=L;return}g.fillStyle=K;g.fillRect(x,y,L,H);const pad=L>10?3:.5;g.fillStyle=C[k%5];g.fillRect(x+pad,y+3,Math.max(.5,L-2*pad),H-6);const s=lab(v,k),z=Math.min(w<560?17:24,L/(s.length*.66+.5));if(z>9){g.fillStyle=ink(k);g.font=face(z,850);g.textAlign='center';g.fillText(s,x+L/2,y+H/2+1)}x+=L});
+  g.fillStyle=K;g.font=face(w<560?17:24,850);g.textAlign='left';g.fillText('= '+num(tot),x+8,y+H/2+1)};
+ const E=[],M=[];for(let k=0;k<Math.ceil(t)+12;k++){E.push(more(k,t));let c=0;for(const q in tally)if(+q>k)c+=tally[q];M.push(n?c/n:0)}
+ line(22,['Your','trials'],n?M:null,a,v=>v>.9995?'1':v.toFixed(2).replace(/^0/,''));line(22+H+34,['Exact'],E,e,(v,k)=>t===1?(FR[k]||''):v>.9995?'1':v.toFixed(2).replace(/^0/,''));
+ g.font=face(w<560?12:14,650);g.fillStyle=K;g.textBaseline='middle';let x=l;const ord=['1st stick','2nd','3rd','4th','5th'];E.forEach((v,k)=>{const L=v*sc,s=ord[k]||'';if(s&&L>g.measureText(s).width+4){g.textAlign='center';g.fillText(s,x+L/2,22+H+17)}x+=L});
+ $('whyt').textContent=t===1?'e':num(e,2);$('whyp').textContent=t===1?'Every trial uses a red stick and a blue one. About half also need a yellow stick, and a sixth need a white one. Lay those fractions end to end, and their length is the average number of sticks.':'Each block is the fraction of trials that used that stick: 1st, 2nd, 3rd, and so on. Lay them end to end, and their length is the average number of sticks.'}
 function stats(){const e=exactAvg(t),a=sum/n;$('n').textContent=whole(n);$('avg').textContent=num(a);$('ex').textContent=(t>14?'≈ ':'')+num(e);$('exl').textContent=NAME[t]||'Exact average';$('off').textContent=n?num(Math.abs(a-e)):'–';
  const ks=Object.keys(tally).map(Number),lo=n&&t>4?Math.max(1,Math.min(...ks)-1):1,hi=n?Math.max(...ks,lo+6):7,lab=[],p=[],d=[];for(let k=lo;k<=hi;k++){lab.push(k);p.push((tally[k]||0)/n);if(t<=6)d.push(more(k-1,t)-more(k,t))}
  $('dotnote').hidden=t>6;bars($('hist'),{p:n?p:[],lab,dots:n?d:[],tone:i=>C[(lab[i]-1)%5],xlab:'sticks needed',mark:{at:e-lo+.5,text:'average '+num(e,2)}});
  const sp=Math.max(.5,Math.sqrt(t)*.6);trace($('run'),{pts:n&&tr.p.at(-1)[0]!==n?[...tr.p,[n,a]]:tr.p,goal:e,goalText:'dashed: '+num(e),lo:Math.max(0,e-sp),hi:e+sp,xlab:'trials',show:v=>v.toFixed(1)});
- $('tab').hidden=!n;if(n){let r=0;$('tab').innerHTML='<table><tr><th>Sticks</th><th>Count</th><th>Fraction</th><th>Sticks × fraction, added up</th></tr>'+ks.sort((a,b)=>a-b).map(k=>{const f=tally[k]/n;r+=k*f;return`<tr><td><i style="background:${C[(k-1)%5]}"></i>${k}</td><td>${whole(tally[k])}</td><td>${f.toFixed(4)}</td><td>${r.toFixed(4)}</td></tr>`}).join('')+'</table>'}
+ $('tabs').hidden=!n;drawWhy();if(n&&$('tabs').open){let r=0;$('tab').innerHTML='<table><tr><th>Sticks</th><th>Count</th><th>Fraction</th><th>Sticks × fraction, added up</th></tr>'+ks.sort((a,b)=>a-b).map(k=>{const f=tally[k]/n;r+=k*f;return`<tr><td><i style="background:${C[(k-1)%5]}"></i>${k}</td><td>${whole(tally[k])}</td><td>${f.toFixed(4)}</td><td>${r.toFixed(4)}</td></tr>`}).join('')+'</table>'}
  drawArt()}
-async function push(ms){if(!open)return;const r=open;open=null;rows.unshift(r);rows.length=Math.min(rows.length,20);await tween(ms,u=>{shift=(r.h+7)*(1-u);drawArt()});shift=0}
+async function push(ms){if(!open)return;const r=open;open=null;rows.unshift(r);rows.length=Math.min(rows.length,24);await tween(ms,u=>{shift=(r.h+7)*(1-u);drawArt()});shift=0}
 async function drop(){if(!open||total(open.s)>t){await push(160);open={s:[],h:26+Math.floor(Math.random()*4)*13}}
- open.s.push(Math.random());await tween(t>5?160:420,u=>{fall={u:bounce(u)};drawArt()});fall=null;const a=total(open.s),k=open.s.length;
- if(a>t){log(k);$('say').className='say win';$('say').textContent=`${k} sticks. They add up to ${a.toFixed(3)}, past ${t}.`;stats();return true}
+ open.s.push(Math.random());const tilt=(Math.random()-.5)*.9;await tween(t>5?160:460,u=>{fall={u:bounce(u),a:tilt*Math.max(0,1-u*2.6)};drawArt()});fall=null;const a=total(open.s),k=open.s.length;
+ if(a>t){log(k);flash=1;setTimeout(()=>{flash=0;drawArt()},700);$('say').className='say win';$('say').textContent=`${k} sticks. They add up to ${a.toFixed(3)}, past ${t}.`;stats();return true}
  $('say').className='say';$('say').textContent=`${k} stick${k>1?'s':''}, ${a.toFixed(3)} so far. ${(t-a).toFixed(3)} to go.`;drawArt()}
-async function act(f){if(busy)return;busy=true;try{await f()}finally{busy=false}}
-$('one').onclick=()=>act(drop);
+async function act(f){if(raining){raining=false;while(busy)await wait(15)}if(busy)return;busy=true;try{await f()}finally{busy=false}}
+$('one').onclick=$('art').onclick=()=>act(drop);
+/* rain: one trial after another, faster and faster, until you stop it */
+$('rain').onclick=()=>{if(raining){raining=false;return}act(async()=>{raining=true;$('rain').textContent='Stop the Rain';$('rain').classList.add('on');if(open&&total(open.s)<=t)open=null;$('say').className='say';let ms=420;try{while(raining){await push(calm?0:ms*.55);const many=ms<40?8:ms<80?3:1;for(let i=0;i<many;i++){if(i){rows.unshift(open);rows.length=Math.min(rows.length,24)}open=make();log(open.s.length)}$('say').textContent=`${whole(n)} trials. The average is ${num(sum/n)}.`;stats();await wait(calm?250:Math.max(16,ms*.45));ms=Math.max(32,ms*.95)}}finally{raining=false;$('rain').textContent='Make It Rain';$('rain').classList.remove('on')}})};
+$('tabs').ontoggle=()=>stats();
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>act(async()=>{const m=+b.dataset.n;if(open&&total(open.s)<=t)open=null;
  if(m===1){while(!await drop());return}
  if(m===10){for(let i=0;i<10;i++){await push(90);open=make();log(open.s.length);stats();if(!calm)await wait(110)}}
- else{for(let i=0;i<m;i++){let a=0,k=0;while(a<=t){a+=Math.random();k++}log(k)}rows=Array.from({length:12},make);open=make()}
+ else{/* the count climbs while fresh rows stream past */const F=calm?1:26;for(let q=0;q<F;q++){for(let i=Math.floor(m*q/F);i<Math.floor(m*(q+1)/F);i++){let a=0,k=0;while(a<=t){a+=Math.random();k++}log(k)}rows.unshift(...Array.from({length:calm?16:2},make));rows.length=Math.min(rows.length,24);open=make();stats();$('say').className='say';$('say').textContent=`${whole(n)} trials. The average is ${num(sum/n)}.`;if(!calm)await wait(26)}}
  $('say').className='say';$('say').textContent=`${whole(m)} more trials. The average is now ${num(sum/n)}.`;stats()}));
 function clear(m){tally={};n=sum=0;tr=new Track();rows=[];open=null;$('say').className='say';$('say').textContent=m;stats()}
 $('reset').onclick=()=>act(()=>clear('Drop a stick to start.'));$('save').onclick=()=>save($('art'),'stick-drop');
